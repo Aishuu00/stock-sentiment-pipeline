@@ -1,9 +1,8 @@
- Stock Market & News Sentiment ETL Pipeline
+ **Stock Market & News Sentiment ETL Pipeline**
 
 An end-to-end ETL pipeline that investigates whether financial news sentiment correlates with stock price movements for 5 major companies (Apple, Tesla, Microsoft, NVIDIA, Amazon).
 
- Business Case
-
+ **Business Case**
 
 Does positive or negative news actually move stock prices?
 
@@ -12,71 +11,128 @@ Does positive or negative news actually move stock prices?
 This pipeline collects daily stock prices and recent news headlines, scores each headline using NLP sentiment analysis, and visualizes the relationship between sentiment and price movement — giving analysts a data-driven way to explore market reactions to news.
 
 
- Architecture
+ **Architecture**
 
-┌─────────────────────┐     ┌─────────────────────┐
-│   Alpha Vantage API  │     │     Finnhub API      │
-│   (stock prices)     │     │   (news headlines)   │
-└──────────┬───────────┘     └──────────┬───────────┘
-           │                            │
-           ▼                            ▼
-┌─────────────────────────────────────────────────────┐
-│              EXTRACT (Python + requests)             │
-│        extract_stocks.py | extract_news.py           │
-│   Includes local CSV cache fallback for API limits    │
-└──────────────────────────┬────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────┐
-│         TRANSFORM (Pandas + TextBlob NLP)             │
-│   Data cleaning · Deduplication · Sentiment scoring   │
-└──────────────────────────┬────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────┐
-│                LOAD (PostgreSQL)                       │
-│      stock_prices table  |  news_sentiment table      │
-└──────────────────────────┬────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────┐
-│       ORCHESTRATION (Apache Airflow + Docker)          │
-│   Daily scheduled DAG: extract → transform → load     │
-└──────────────────────────┬────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────┐
-│                VISUALIZATION (Power BI)                │
-│   Stock trends · Sentiment breakdown · Correlation     │
-└─────────────────────────────────────────────────────┘
+
+            Alpha Vantage API  │  Finnhub API              
+
+               (stock prices)  | (news headlines)           
+
+    
+
+▼                            
+
+
+              EXTRACT (Python + requests)             
+
+        extract_stocks.py | extract_news.py           
+
+   Includes local CSV cache fallback for API limits    
+
+
+
+▼
+
+
+
+         TRANSFORM (Pandas + TextBlob NLP)             
+
+   Data cleaning · Deduplication · Sentiment scoring   
+
+
+
+▼
+
+
+                LOAD (PostgreSQL)                       
+
+      stock_prices table  |  news_sentiment table      
+
+
+
+▼
+
+
+
+       ORCHESTRATION (Apache Airflow + Docker)          
+
+   Daily scheduled DAG: extract → transform → load     
+
+
+
+▼
+
+
+
+                VISUALIZATION (Power BI)                
+
+   Stock trends · Sentiment breakdown · Correlation     
+
 
 ## Tech Stack
 
 | Layer | Tool |
 |---|---|
-| Extraction | Python, `requests` |
-| Transformation | `pandas`, `TextBlob` (NLP sentiment analysis) |
+| Extraction | Python, requests |
+| Transformation | pandas, TextBlob (NLP sentiment analysis) |
 | Storage | PostgreSQL |
 | Orchestration | Apache Airflow |
 | Containerization | Docker, Docker Compose |
 | Visualization | Power BI |
-| Secrets management | `python-dotenv`, `.env` |
+| Secrets management | python-dotenv, .env |
 
 
 ## Project Structure
 
-stock-sentiment-pipeline/
-├── extract/
-│   ├── extract_stocks.py      # Pulls daily prices from Alpha Vantage
-│   └── extract_news.py        # Pulls news headlines from Finnhub
-├── transform/
-│   └── transform.py           # Cleans data + runs sentiment analysis
-├── load/
-│   └── load.py                 # Loads cleaned data into PostgreSQL
-├── orchestration/
-│   └── pipeline_dag.py         # Airflow DAG definition
-├── data_cache/                 # Local fallback cache (avoids API rate limits)
-├── Dockerfile                  # Custom Airflow image with project dependencies
-├── docker-compose.yml          # Multi-container orchestration (Airflow + Postgres)
-├── config.py                   # Loads credentials from .env
-├── requirements.txt
-└── .env                         # API keys & DB credentials (not committed)
+**extract/**
+
+ extract_stocks.py      # Pulls daily prices from Alpha Vantage
+ extract_news.py        # Pulls news headlines from Finnhub
+
+**transform/**  
+ 
+ transform.py           # Cleans data + runs sentiment analysis
+
+**load/**
+
+
+ load.py                 # Loads cleaned data into PostgreSQL
+
+**orchestration/**
+
+
+ pipeline_dag.py         # Airflow DAG definition
+
+**data_cache/**
+
+
+ Local fallback cache (avoids API rate limits)
+
+**Dockerfile**
+
+
+  Custom Airflow image with project dependenciese
+
+**docker-compose.yml**
+
+
+ Multi-container orchestration (Airflow + Postgres)
+
+**config.py**
+
+ Loads credentials from .env
+
+
+**requirements.txt**
+
+
+**.env**
+
+
+ API keys & DB credentials (not committed)
+
+
+
 
 ## Companies Tracked
 
