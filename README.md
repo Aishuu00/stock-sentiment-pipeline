@@ -87,6 +87,7 @@ This pipeline collects daily stock prices and recent news headlines, scores each
 **extract/**
 
  extract_stocks.py      # Pulls daily prices from Alpha Vantage
+ 
  extract_news.py        # Pulls news headlines from Finnhub
 
 **transform/**  
